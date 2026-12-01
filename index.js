@@ -105,9 +105,9 @@ function makeMessageClass(type) {
       if (value == null && (decoded || field.required) && field.options && 'default' in field.options)
         value = field.defaultValue;
       if (field.repeated)
-        this[field.name] = (value || []).map(function(item) { return fromField(field, item); });
+        this[field.name] = (value || []).map(function(item) { return fromField(field, item, decoded); });
       else
-        this[field.name] = value == null ? null : fromField(field, value);
+        this[field.name] = value == null ? null : fromField(field, value, decoded);
     }, this);
     type.oneofsArray.forEach(function(group) {
       this[group.name] = group.oneof.find(function(name) { return this[name] != null; }, this) || null;
@@ -160,13 +160,15 @@ function makeMessageClass(type) {
   return Message;
 }
 
-function fromField(field, value) {
+function fromField(field, value, decoded) {
   if (field.resolvedType instanceof protobuf.Type) {
     var Nested = makeMessageClass(field.resolvedType);
     return value instanceof Nested ? value : new Nested(value, value instanceof field.resolvedType.ctor);
   }
-  if (field.type === 'bytes')
-    return ByteBuffer.isByteBuffer(value) ? value : ByteBuffer.wrap(value, 'base64');
+  if (field.type === 'bytes') {
+    var bytes = ByteBuffer.isByteBuffer(value) ? value : ByteBuffer.wrap(value, 'base64');
+    return decoded ? bytes.LE() : bytes;
+  }
   if (field.long) {
     var long = ByteBuffer.Long.fromValue(value);
     return field.type === 'uint64' || field.type === 'fixed64' ? long.toUnsigned() : long.toSigned();

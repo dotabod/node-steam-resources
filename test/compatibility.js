@@ -1,6 +1,5 @@
 var assert = require('node:assert/strict');
 var test = require('node:test');
-var ByteBuffer = require('bytebuffer');
 var steam = require('..');
 var dota = steam.GC.Dota.Internal;
 
@@ -15,7 +14,9 @@ test('Steam and GC headers frame a protobuf and leave the following payload unre
     var jobField = Header === steam.Internal.MsgHdrProtoBuf ? 'jobid_source' : 'job_id_source';
     var header = new Header({ msg: 42, proto: { [jobField]: '123' } });
     var bytes = header.toBuffer();
-    var input = ByteBuffer.wrap(Buffer.concat([bytes, Buffer.from('payload')])).LE();
+    var Envelope = steam.Internal.CMsgGCClient;
+    var envelope = new Envelope({ payload: Buffer.concat([bytes, Buffer.from('payload')]) });
+    var input = Envelope.decode(envelope.toBuffer()).payload;
     var decoded = Header.decode(input);
     assert.equal(decoded.msg, 42);
     assert.equal(decoded.proto[jobField].toString(), '123');
