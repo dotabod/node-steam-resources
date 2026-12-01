@@ -51,3 +51,10 @@ test('unified RPC accepts a request and decodes a binary reply', function() {
     });
   });
 });
+
+test('minimal match details accepts a single match ID or a list', function() {
+  var Request = dota.CMsgClientToGCMatchesMinimalRequest;
+  assert.equal(new Request({ match_ids: 570 }).toBuffer().toString('hex'), '08ba04');
+  assert.equal(new Request({ match_ids: 0 }).toBuffer().toString('hex'), '0800');
+  assert.equal(new Request({ match_ids: [0, 570] }).toBuffer().toString('hex'), '080008ba04');
+});

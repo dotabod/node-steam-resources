@@ -104,10 +104,12 @@ function makeMessageClass(type) {
         ? props[field.name] : null;
       if (value == null && (decoded || field.required) && field.options && 'default' in field.options)
         value = field.defaultValue;
-      if (field.repeated)
-        this[field.name] = (value || []).map(function(item) { return fromField(field, item, decoded); });
-      else
+      if (field.repeated) {
+        var items = value == null ? [] : [].concat(value);
+        this[field.name] = items.map(function(item) { return fromField(field, item, decoded); });
+      } else {
         this[field.name] = value == null ? null : fromField(field, value, decoded);
+      }
     }, this);
     type.oneofsArray.forEach(function(group) {
       this[group.name] = group.oneof.find(function(name) { return this[name] != null; }, this) || null;
